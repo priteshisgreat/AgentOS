@@ -1,0 +1,17 @@
+{
+  "name": "agentos",
+  "version": "1.0.0",
+  "description": "AgentOS - The reliability layer for the agent economy",
+  "main": "agentos.html",
+  "scripts": {
+    "dev": "python -m http.server 3000"
+  },
+  "keywords": [
+    "AI",
+    "agents",
+    "infrastructure",
+    "reliability"
+  ],
+  "author": "Pritesh",
+  "license": "MIT"
+}

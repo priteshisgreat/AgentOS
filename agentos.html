@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentOS | The AI Agent Infrastructure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #030712;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-hover-border: rgba(99, 102, 241, 0.4);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --nav-bg: rgba(3, 7, 18, 0.8);
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            --danger-border: rgba(239, 68, 68, 0.3);
+            --danger-text: #fecaca;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background-color: var(--bg-color);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: transparent;
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .brand {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* --- Background Animation Canvas --- */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 0;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.05em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 6rem);
+            line-height: 1.1;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+            background: linear-gradient(to right, #fff, #94a3b8, #6366f1, #fff);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientText 5s linear infinite;
+        }
+
+        @keyframes gradientText {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 300;
+        }
+
+        .tag-pill {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 100px;
+            color: #818cf8;
+            font-size: 0.85rem;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 60px;
+            justify-content: center;
+            margin-top: 80px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: 'Space Grotesk', sans-serif;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+        }
+
+        /* --- Sections General --- */
+        section {
+            padding: 140px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 80px;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(180deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-desc {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        /* --- Cards & Grid --- */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s;
+            cursor: default;
+        }
+
+        .card::before {
+            content: "";
+            height: 100%;
+            left: 0;
+            position: absolute;
+            top: 0;
+            width: 100%;
+            background: radial-gradient(
+                800px circle at var(--mouse-x) var(--mouse-y), 
+                rgba(255, 255, 255, 0.06), 
+                transparent 40%
+            );
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+        
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-number {
+            font-size: 4rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.03);
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            line-height: 1;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        /* Special Styles for Day 2 Crisis */
+        .card.danger-card {
+            border: 1px solid var(--danger-border);
+            background: linear-gradient(180deg, rgba(239, 68, 68, 0.05) 0%, rgba(3, 7, 18, 0) 100%);
+        }
+        
+        .problem-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+        
+        .problem-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 8px;
+            color: var(--danger-text);
+            font-size: 0.95rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .problem-list li::before {
+            content: "⚠";
+            color: #ef4444;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Terminal Style for Visuals */
+        .terminal-mini {
+            background: #111;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: #ef4444;
+            margin-top: 20px;
+            border: 1px solid #333;
+        }
+
+        /* Code Block Style */
+        .code-mini {
+            background: #0f172a;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            margin-top: 20px;
+            border: 1px solid #334155;
+            overflow-x: auto;
+        }
+        .code-keyword { color: #c084fc; }
+        .code-func { color: #60a5fa; }
+        .code-string { color: #34d399; }
+
+        /* --- Stack/Layer Section --- */
+        .stack-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .stack-layer {
+            background: rgba(10, 10, 10, 0.5);
+            border: 1px solid var(--card-border);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 30px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stack-layer:hover {
+            transform: translateX(10px);
+            background: rgba(99, 102, 241, 0.05);
+            border-left-color: #818cf8;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .layer-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .layer-tag {
+            font-size: 0.7rem;
+            background: #2e1065;
+            color: #c7d2fe;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .layer-benefit {
+            color: #818cf8;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        /* --- Founder Section --- */
+        .founder-wrapper {
+            background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 60px;
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+        }
+
+        .checklist-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: flex-start;
+        }
+
+        .check-icon {
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            padding: 4px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* --- CTA Section --- */
+        .cta-section {
+            text-align: center;
+            padding: 100px 0 160px;
+            background: radial-gradient(circle at center, rgba(99, 102, 241, 0.15) 0%, transparent 60%);
+        }
+
+        .cta-box {
+            display: inline-block;
+            position: relative;
+            padding: 2px;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #6366f1, #a855f7, #6366f1);
+            background-size: 200% auto;
+            animation: borderFlow 3s linear infinite;
+        }
+
+        @keyframes borderFlow {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .cta-inner {
+            background: #050505;
+            border-radius: 18px;
+            padding: 60px 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- Animations --- */
+        .reveal {
+            opacity: 1; 
+            transform: translateY(0);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.waiting {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 3rem; }
+            .stats-row { flex-direction: column; gap: 40px; }
+            .founder-wrapper { grid-template-columns: 1fr; padding: 30px; }
+            .cta-inner { padding: 40px 20px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-container"></canvas>
+
+    <nav id="navbar">
+        <div class="container nav-content">
+            <div class="brand">AgentOS</div>
+            <div class="nav-links">
+                <a href="#problem" class="nav-link">Problem</a>
+                <a href="#solution" class="nav-link">Solution</a>
+                <a href="#market" class="nav-link">Market</a>
+                <a href="#founder" class="nav-link">Founder</a>
+                <a href="#ask" class="nav-link">The Ask</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="reveal">
+                <div class="tag-pill">YC S26 Application</div>
+                <h1 class="hero-title">AgentOS</h1>
+                <p class="hero-subtitle">Make Your Legacy Application <br> <span style="color: #818cf8;">AI-Native in Days</span></p>
+                <p style="color: #64748b; margin-top: 20px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                    30% of enterprise AI initiatives fail. <br>Our AI evaluation pipelines analyze your specific features to ensure efficiency before you scale.
+                </p>
+            </div>
+
+            <div class="stats-row reveal">
+                <div class="stat-item">
+                    <div class="stat-value" data-target="200" data-suffix="B+">$0</div>
+                    <div class="stat-label">Market by 2030</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" data-target="300" data-suffix="%">0</div>
+                    <div class="stat-label">YoY Growth</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" style="color: #f87171;" data-target="30" data-suffix="%">0</div>
+                    <div class="stat-label">Enterprise Failure Rate</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="problem">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2 class="section-title">The "Day 2" Crisis</h2>
+                <p class="section-desc">The playbook that worked for 15 years just broke.<br>Your UI is irrelevant. Your pricing is broken. And shipping is just the start of the pain.</p>
+            </div>
+
+            <div class="grid-3" id="cards-container">
+                <!-- Card 1 -->
+                <div class="card reveal">
+                    <div class="card-number">01</div>
+                    <div class="card-content">
+                        <h3>The UI Moat is Dead</h3>
+                        <p>Agents bypass the GUI entirely. Users aren't opening your app; AI agents are. No ads, no pop-ups, no beautiful interfaces. Just direct API calls.</p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="card reveal">
+                    <div class="card-number">02</div>
+                    <div class="card-content">
+                        <h3>The Metrics Collapse</h3>
+                        <p>1 Agent = 1000x Work, but only 1x Revenue. The traditional per-seat pricing model is obsolete when the user is a script running 24/7.</p>
+                    </div>
+                </div>
+
+                <!-- Card 3: The Day 2 Crisis -->
+                <div class="card reveal danger-card">
+                    <div class="card-number" style="color: rgba(239, 68, 68, 0.2);">03</div>
+                    <div class="card-content">
+                        <h3 style="color: #f87171;">The "Day 2" Crisis</h3>
+                        <p style="margin-bottom: 10px;">Small orgs lack the PhD-level expertise to optimize complex agent loops. Post-shipment nightmare:</p>
+                        <ul class="problem-list">
+                            <li>Is it actually working?</li>
+                            <li>Why is it failing 30% of the time?</li>
+                            <li>Should we use Opus or Sonnet?</li>
+                            <li>Are we burning cash on tokens?</li>
+                        </ul>
+                        <div class="terminal-mini">
+                            > ERROR: ContextWindowExceeded<br>
+                            > FATAL: Workflow Abandoned.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="solution">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2 class="section-title">The Solution</h2>
+                <p class="section-desc">The reliability layer for the agent economy. Build agents that don't fail at scale.</p>
+            </div>
+
+            <div class="stack-container">
+                <!-- Layer 1 -->
+                <div class="stack-layer reveal">
+                    <div class="layer-info">
+                        <h3>Legacy to AI-Native <span class="layer-tag">Layer 1</span></h3>
+                        <p style="color:var(--text-muted)">Plug-and-play architecture. Transform existing apps in days. Handles memory, tool calling, and planning.</p>
+                        <div class="code-mini">
+<span class="code-keyword">const</span> agent = <span class="code-keyword">new</span> Agent({ tools: [<span class="code-func">legacyApi</span>] });
+<span class="code-keyword">await</span> agent.<span class="code-func">run</span>();
+                        </div>
+                    </div>
+                    <div class="layer-benefit">Speed is the Feature →</div>
+                </div>
+
+                <!-- Layer 2 -->
+                <div class="stack-layer reveal" style="border-left-color: #a855f7; background: rgba(168, 85, 247, 0.05);">
+                    <div class="layer-info">
+                        <h3>Continuous Evaluation Loop <span class="layer-tag" style="background: #3b0764; color: #e9d5ff;">Layer 2</span></h3>
+                        <p style="color:var(--text-muted)">Real-time diagnostics for your agents. Measures retrieval precision, recall, and prompt effectiveness. When agents fail, we diagnose why—bad prompt, wrong model, or broken retrieval—then auto-suggest fixes. <strong>Visibility into the black box.</strong></p>
+                    </div>
+                    <div class="layer-benefit">Why Your Agent Failed →</div>
+                </div>
+
+                <!-- Layer 3 -->
+                <div class="stack-layer reveal">
+                    <div class="layer-info">
+                        <h3>Agent Network & Distribution <span class="layer-tag">Layer 3</span></h3>
+                        <p style="color:var(--text-muted)">As agents talk to each other, be discovered. We're the gateway where agents find services and users find solutions. Your distribution channel in the agent economy—we bring you users you don't even know exist.</p>
+                    </div>
+                    <div class="layer-benefit">Your Distribution Moat →</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="market">
+        <div class="container">
+            <div class="founder-wrapper reveal" style="border-color: #6366f1; background: rgba(99,102,241,0.02);">
+                <div>
+                    <h2 class="section-title" style="font-size: 2.5rem; text-align: left;">$200B Market</h2>
+                    <p class="section-desc" style="text-align: left;">Enterprise AI agent infrastructure is exploding. But 30% of deployments fail. We're fixing that.</p>
+                </div>
+                <div>
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <p><strong>Market Size:</strong> $200B+ enterprise AI agent market by 2030.</p>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <p><strong>Growth Velocity:</strong> 300% YoY growth in enterprise AI spend and agent deployment.</p>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <p><strong>Reliability Gap:</strong> 30% of enterprise AI initiatives fail post-deployment. They need us.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="founder">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2 class="section-title">Founder Fit</h2>
+            </div>
+            
+            <div class="founder-wrapper reveal">
+                <div style="text-align: center; display: flex; flex-direction: column; align-items: center;">
+                    <!-- Founder Image -->
+                    <div style="width: 180px; height: 180px; border-radius: 50%; overflow: hidden; margin-bottom: 24px; border: 4px solid var(--card-border);">
+                        <img src="dp.jpeg" alt="Pritesh" style="width: 100%; height: 100%; object-fit: cover;"> 
+                    </div>
+                    
+                    <h3 style="font-size: 2rem; margin-bottom: 10px;">Pritesh</h3>
+                    <p style="color: var(--primary); font-weight: 600; margin-bottom: 20px;">Senior Software Engineer @ Egnyte</p>
+                    <p style="color: var(--text-muted); text-align: left; line-height: 1.8;">
+                        Infrastructure Engineer with years of experience tackling scalability issues at the enterprise level. 
+                        <br><br>
+                        Currently a <strong>core member of Egnyte's AI initiative</strong>, I built the content extraction pipeline that processes <strong>millions of files daily</strong>—across text, PDFs, and multimedia—powering Egnyte's AI features. I've tackled the scalability nightmares of AI infrastructure firsthand.
+                    </p>
+                </div>
+                <div>
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <p><strong>Scale Veteran:</strong> 6+ years building and scaling distributed infrastructure.</p>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <p><strong>Production AI:</strong> Architected pipelines processing millions of multi-format files daily.</p>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <p><strong>Deep Expertise:</strong> Kubernetes, GCP, and large-scale document extraction.</p>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <p><strong>Cost Obsessed:</strong> Led optimization reducing cloud spend by <strong>40%</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="ask" class="cta-section">
+        <div class="container reveal">
+            <div class="cta-box">
+                <div class="cta-inner">
+                    <h2 class="section-title">The Ask</h2>
+                    <p class="section-desc" style="margin-bottom: 40px;">
+                        Applying to YC Summer 2026. <br>Seeking seed funding to build the backbone of the Agentic Web.
+                    </p>
+                    <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; color: var(--text-muted);">
+                        <span>✦ Beta Launch Q2 2026</span>
+                        <span>✦ Onboarding Design Partners</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // --- 1. Spotlight Effect for Cards ---
+            const cardsContainer = document.getElementById("cards-container");
+            const cards = document.querySelectorAll(".card");
+
+            if (cardsContainer) {
+                cardsContainer.onmousemove = e => {
+                    for(const card of cards) {
+                        const rect = card.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+
+                        card.style.setProperty("--mouse-x", `${x}px`);
+                        card.style.setProperty("--mouse-y", `${y}px`);
+                    }
+                };
+            }
+
+            // --- 2. Scroll Animations (Safely) ---
+            const revealElements = document.querySelectorAll(".reveal");
+            revealElements.forEach(el => el.classList.add('waiting'));
+
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove("waiting");
+                        entry.target.classList.add("active");
+                        if (entry.target.querySelector('.stat-value')) {
+                            startCounters(entry.target);
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            revealElements.forEach(el => revealObserver.observe(el));
+
+            // --- 3. Number Counter Animation ---
+            function startCounters(container) {
+                const counters = container.querySelectorAll('.stat-value');
+                counters.forEach(counter => {
+                    if(counter.dataset.ran === "true") return;
+                    counter.dataset.ran = "true";
+
+                    const target = +counter.getAttribute('data-target');
+                    const suffix = counter.getAttribute('data-suffix');
+                    const duration = 2000;
+                    const increment = target / (duration / 16);
+                    
+                    let current = 0;
+                    
+                    const updateCounter = () => {
+                        current += increment;
+                        if (current < target) {
+                            counter.innerText = Math.ceil(current) + suffix;
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            counter.innerText = target + suffix;
+                        }
+                    };
+                    updateCounter();
+                });
+            }
+
+            // --- 4. Navbar Scroll Effect ---
+            let lastScroll = 0;
+            const nav = document.getElementById('navbar');
+            
+            window.addEventListener('scroll', () => {
+                const currentScroll = window.pageYOffset;
+                if (currentScroll > lastScroll && currentScroll > 100) {
+                    nav.style.transform = 'translateY(-100%)';
+                } else {
+                    nav.style.transform = 'translateY(0)';
+                }
+                lastScroll = currentScroll;
+            });
+
+            // --- 5. Neural Network Canvas Animation ---
+            const canvas = document.getElementById('canvas-container');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                let width, height, particles = [];
+                
+                function resize() {
+                    width = canvas.width = window.innerWidth;
+                    height = canvas.height = window.innerHeight;
+                }
+                
+                class Particle {
+                    constructor() {
+                        this.x = Math.random() * width;
+                        this.y = Math.random() * height;
+                        this.vx = (Math.random() - 0.5) * 0.5;
+                        this.vy = (Math.random() - 0.5) * 0.5;
+                        this.size = Math.random() * 2 + 1;
+                    }
+                    update() {
+                        this.x += this.vx;
+                        this.y += this.vy;
+                        if (this.x < 0 || this.x > width) this.vx *= -1;
+                        if (this.y < 0 || this.y > height) this.vy *= -1;
+                    }
+                    draw() {
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(99, 102, 241, 0.5)';
+                        ctx.fill();
+                    }
+                }
+                
+                function initParticles() {
+                    particles = [];
+                    const particleCount = Math.min(window.innerWidth / 10, 100);
+                    for (let i = 0; i < particleCount; i++) {
+                        particles.push(new Particle());
+                    }
+                }
+                
+                function animate() {
+                    ctx.clearRect(0, 0, width, height);
+                    for (let i = 0; i < particles.length; i++) {
+                        particles[i].update();
+                        particles[i].draw();
+                        for (let j = i; j < particles.length; j++) {
+                            const dx = particles[i].x - particles[j].x;
+                            const dy = particles[i].y - particles[j].y;
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+                            if (distance < 150) {
+                                ctx.beginPath();
+                                ctx.strokeStyle = `rgba(99, 102, 241, ${0.15 - distance/1000})`;
+                                ctx.lineWidth = 1;
+                                ctx.moveTo(particles[i].x, particles[i].y);
+                                ctx.lineTo(particles[j].x, particles[j].y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                    requestAnimationFrame(animate);
+                }
+                
+                window.addEventListener('resize', () => { resize(); initParticles(); });
+                resize(); initParticles(); animate();
+            }
+        });
+    </script>
+</body>
+</html>
